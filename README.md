@@ -20,10 +20,13 @@ A design study of a simple, student-targeted stationery shop, executed under the
 
 ## Design Concept
 
-- **Color**: White `#FFFFFF` × ink `#0A0A0A` × vivid yellow `#EAFF00`
-- **Typography**: DM Sans (single face)
-- **Aesthetic**: Lines, whitespace, zero decoration
-- **UX**: 6 selected items, 4 category tiles, single quote, brief store info
+- **Color**: White `#FFFFFF` × ink `#0A0A0A` × vivid yellow `#EAFF00`. Body text `#333333`, captions `#5C5C5C`; `#DCDCDC` is for decorative lines only
+- **Typography**: DM Sans, with Noto Sans JP for Japanese (400 / 500 / 700)
+- **Aesthetic**: Lines, whitespace, zero decoration. No photos — SVG line drawings only
+- **UX**: 6 selected items, 4 category tiles that jump to a matching item, single quote, brief store info
+- **Header & menu**: One 64px row. Under 600px the links open as a single white sheet from the header's lower edge
+- **Buttons**: 46px or taller, weight 700, square corners. The menu button is the only one
+- **Signature motion**: A black line under the header extends step by step to the section in view
 
 ## Tech
 
@@ -74,10 +77,13 @@ stationery study — 1 of 4. Navigator: [design showroom](https://design-showroo
 
 ## デザインコンセプト
 
-- **カラー**: 白 × インクブラック × 蛍光黄
-- **フォント**: DM Sans 1書体
-- **世界観**: 線・余白・装飾ゼロ
-- **UX**: 選定商品6点、カテゴリ4区分、店主一言、最小限の店情報
+- **カラー**: 白 × インクブラック × 蛍光黄。本文は `#333333`、添え書きは `#5C5C5C`、`#DCDCDC` は飾りの線だけ
+- **フォント**: DM Sans（日本語は Noto Sans JP。太さは 400・500・700）
+- **世界観**: 線・余白・装飾ゼロ。写真は使わず、SVG の線画だけ
+- **UX**: 選定商品6点、合う商品へ飛ぶカテゴリ4区分、店主一言、最小限の店情報
+- **頭の帯とメニュー**: 高さ 64px の 1 行。600px 未満は、帯の下の縁から白い紙が 1 枚下りてリンクが出る
+- **ボタン**: 高さ 46px 以上、太さ 700、角は丸めない。いまはメニューのボタンだけ
+- **この店の動き**: 帯の下の黒い線が、いま見ている節まで 1 段ずつ伸びる
 
 ## 技術
 

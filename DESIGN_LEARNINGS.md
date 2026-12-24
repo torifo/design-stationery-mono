@@ -20,25 +20,27 @@
 :root {
   --bg:#ffffff;
   --fg:#0a0a0a;
+  --text:#333333;   /* 本文 */
+  --muted:#5c5c5c;  /* 添え書き */
   --hi:#eaff00;
   --font:'DM Sans','Noto Sans JP',sans-serif;
 }
 
 /* nav の hover line */
-nav a::after {
+#site-menu a::after {
   height: 2px;
   background: var(--hi);
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform .3s;
+  transition: transform .3s var(--ease);
 }
 
 /* category hover で全面が黄色になる */
 .cat:hover { background: var(--hi) }
 
-/* 引用の text-highlight */
-.voice blockquote .hi {
-  background: linear-gradient(transparent 60%, var(--hi) 60%);
+/* 見出しと引用の text-highlight。帯は次の行の字に触れない所で止める */
+.hi {
+  background: linear-gradient(transparent 55%, var(--hi) 55% 88%, transparent 88%);
 }
 ```
 
@@ -46,7 +48,7 @@ nav a::after {
 
 ## アニメーション
 
-- ホバー時の下線・色変化のみ。それ以外の reveal や parallax は一切なし
+- ホバー時の下線・色変化と、頭の帯の線（いま見ている節まで伸びる）だけ。reveal や parallax は一切なし
 - 「装飾を増やさない」という方針をアニメーション設計にも適用
 
 ## フォント
@@ -57,7 +59,7 @@ nav a::after {
 
 ## ボタン
 
-ボタンは存在しない。ナビゲーション、カテゴリ、商品リンク、すべてテキストリンク扱い。
+ボタンはスマホのメニューを開く 1 つだけ。ナビゲーションとカテゴリはテキストリンク扱いで、商品は押せない。
 
 ## UI/UX
 
@@ -67,6 +69,14 @@ nav a::after {
 
 ## レイアウト
 
-`max-width: 1200px` の中央寄せレイアウトを全セクションに適用。グリッドは `repeat(auto-fill, minmax(220px, 1fr))` の素直な可変グリッド。
+左右の余白 `--gut` を頭の帯・全セクション・フッターで共有し、中身の幅は最大 1104px。商品は 6 点なので、600px 未満は 2 列、それ以上は 3 列に決める。
 
 セクション間に区切り線を入れず、章タイトル下の `border-bottom` だけで「ここから新セクション」を示す。
+
+## 2026-12 の見直し
+
+- 本文を語の途中で折らないようにするには、`word-break:keep-all` と `<wbr>` を使う。`auto-phrase` は Chrome でしか効かないが、この形ならどのブラウザーでも同じ所で折れる。
+- 点数が決まっている一覧は、列数も決める。`auto-fill` に任せると、6 点が 4＋2 に割れて最後の段に穴が空く。
+- 頭の帯と節は、同じ左右の余白（`--gut`）から作る。`max-width` を節だけに付けると、広い画面で店名と見出しの左端がずれる。
+- `popover` は最前面に出るので、帯の後ろには隠せない。`translate` と `clip-path` を同じ量だけ動かすと、帯の下の縁から紙が出るように見える。
+- 押せないものを、枠で囲んだ文字（ボタンの形）にしない。持ち上がる動きも付けない。

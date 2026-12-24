@@ -5,25 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BLANK STORE — 余白と道具</title>
   <meta name="description" content="学生のための、最小限の文房具。ノート、ペン、定規。BLANK STORE は迷わず使える道具だけを扱う、白と黒と一色の店。" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="canonical" href="https://design.stationery-mono.riumu.net/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M0 0h32v32H0z'/%3E%3Cpath fill='%230a0a0a' d='M6 6h20v20H6z'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BLANK STORE — 余白と道具" />
+  <meta property="og:description" content="学生のための、最小限の文房具。ノート、ペン、定規。BLANK STORE は迷わず使える道具だけを扱う、白と黒と一色の店。" />
+  <meta property="og:url" content="https://design.stationery-mono.riumu.net/" />
+  <meta property="og:image" content="https://design.stationery-mono.riumu.net/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="白い地に黒い太字で「道具に、余白を。迷わず使える文房具だけ。」と書かれた、BLANK STORE のトップページ" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     :where(html,body){line-break:strict;word-break:normal;overflow-wrap:break-word;hanging-punctuation:allow-end}
-    :where(h1,h2,h3,h4,p,li,dt,dd,a,span,small,strong,em,button){line-break:strict;word-break:auto-phrase;overflow-wrap:break-word}
-    :where(h1,h2,h3,h4,[class*=title]){text-wrap:balance}
+    :where(h1,h2,h3,blockquote){text-wrap:balance}
     :where(p,li,dd){text-wrap:pretty}
+    .ph{display:inline-block}  /* 見出し：途中で折らない語のまとまり */
+    p{word-break:keep-all}     /* 本文：句読点の後ろと <wbr> の所だけで折る */
     :root{
       --bg:#ffffff;
       --fg:#0a0a0a;
-      --muted:#6a6a6a;
-      --line:#dcdcdc;
-      --hi:#eaff00;  /* ビビッド黄 */
-      --hi-soft:#fffbd1;
+      --text:#333333;   /* 本文 */
+      --muted:#5c5c5c;  /* 添え書き */
+      --line:#dcdcdc;   /* 飾りの線だけ。文字には使わない */
+      --hi:#eaff00;     /* ビビッド黄 */
       --font:'DM Sans','Noto Sans JP',sans-serif;
+      --head:64px;      /* 頭の帯の高さ */
+      --gut:max(clamp(1.2rem,4vw,3rem),calc((100% - 69rem)/2));  /* 左右の余白。中身の幅は 1104px まで */
+      --sec:3rem;       /* 節の上下 */
+      --ease:cubic-bezier(.16,1,.3,1);
     }
-    html{scroll-behavior:smooth}
+    @media(min-width:960px){:root{--sec:5rem}}
+    html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + 8px)}
     body{
       background:var(--bg);
       color:var(--fg);
@@ -32,76 +50,110 @@
       line-height:1.6;
       letter-spacing:.01em;
       -webkit-font-smoothing:antialiased;
+      -webkit-tap-highlight-color:transparent;
     }
     a{color:inherit;text-decoration:none}
-    img{display:block;max-width:100%}
+    :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+
+    .skip{
+      position:fixed;top:9px;left:var(--gut);z-index:60;
+      display:flex;align-items:center;min-height:46px;padding-inline:1rem;
+      background:var(--hi);font-size:.875rem;font-weight:700;
+      translate:0 -80px;transition:translate .2s var(--ease);
+    }
+    .skip:focus-visible{translate:0 0}
 
     /* ─── ヘッダー ─── */
     header{
       position:sticky;top:0;z-index:50;
+      height:var(--head);
       background:var(--bg);
       border-bottom:1px solid var(--fg);
-      padding:1rem clamp(1.2rem,4vw,3rem);
-      display:flex;align-items:center;justify-content:space-between;gap:1rem;
+      padding-inline:var(--gut);
+      display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+    }
+    /* いま見ている節まで、帯の下の線が伸びる */
+    header::after{
+      content:"";position:absolute;inset:auto 0 0;height:3px;
+      background:var(--fg);
+      transform:scaleX(var(--step,0));transform-origin:left;transition:transform .5s var(--ease);
     }
     .brand{
       font-weight:700;
-      font-size:1.15rem;
+      font-size:clamp(1rem,5.1vw,1.15rem);
       letter-spacing:.18em;
-      display:flex;align-items:center;gap:.6rem;
+      white-space:nowrap;
+      display:flex;align-items:center;gap:.6rem;min-height:46px;
     }
     .brand::before{
       content:"";
-      display:inline-block;
       width:1rem;height:1rem;
-      background:var(--fg);
+      background:var(--fg);border:2px solid var(--fg);transition:background-color .25s;
     }
-    nav ul{list-style:none;display:flex;gap:clamp(1rem,2.5vw,2rem);font-size:.85rem;font-weight:500;letter-spacing:.12em}
-    nav a{position:relative;padding-bottom:.2em}
-    nav a::after{
-      content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
-      background:var(--hi);transform:scaleX(0);transform-origin:right;transition:transform .3s;
-    }
-    nav a:hover::after{transform:scaleX(1);transform-origin:left}
+    @media(hover:hover){.brand:hover::before{background:var(--hi)}}
+    .brand,.menu-btn,.cat,#site-menu a{transition:scale .2s var(--ease),background-color .25s}
+    :is(.brand,.menu-btn,.cat):active{scale:.97;transition-duration:.08s}
 
-    /* ─── ヒーロー ─── */
-    .hero{
-      padding:clamp(5rem,12vw,10rem) clamp(1.2rem,4vw,3rem) clamp(3rem,7vw,6rem);
-      max-width:1200px;margin:0 auto;
-      display:grid;grid-template-columns:1fr;gap:clamp(2rem,5vw,4rem);
+    .menu-btn{
+      display:flex;align-items:center;gap:.5rem;
+      min-height:46px;padding-inline:.75rem;margin-right:-.75rem;
+      font:700 .875rem/1 var(--font);letter-spacing:.04em;white-space:nowrap;color:inherit;
+      background:none;border:0;border-radius:0;cursor:pointer;
     }
-    @media(min-width:780px){.hero{grid-template-columns:1.3fr .7fr;align-items:end}}
-    .hero h1{
-      font-weight:700;
-      font-size:clamp(3rem,9vw,7rem);
-      line-height:.95;
-      letter-spacing:-.02em;
+    .menu-btn svg{width:20px;height:20px}
+    .menu-btn path{transform-origin:10px 10px;transition:transform .28s var(--ease)}
+    .site-nav:has(:popover-open) path:first-child{transform:rotate(45deg) translateY(3px)}
+    .site-nav:has(:popover-open) path:last-child{transform:rotate(-45deg) translateY(-3px)}
+
+    #site-menu{list-style:none;margin:0;padding:0;border:0;width:auto;background:var(--bg);color:inherit}
+    @media(max-width:599.98px){
+      /* 帯の下の縁から、白い紙が 1 枚下りる。動く量と切り抜く量をそろえて、縁より上には見せない */
+      #site-menu{
+        position:fixed;inset:var(--head) 0 auto;
+        padding-bottom:2rem;border-bottom:1px solid var(--fg);
+        translate:0 -100%;clip-path:inset(100% 0 0);
+      }
+      #site-menu:popover-open{translate:0 0;clip-path:inset(0)}
+      #site-menu::backdrop{inset:var(--head,64px) 0 0;background:rgb(255 255 255/.8);opacity:0}
+      #site-menu:popover-open::backdrop{opacity:1}
+      @starting-style{
+        #site-menu:popover-open{translate:0 -100%;clip-path:inset(100% 0 0)}
+        #site-menu:popover-open::backdrop{opacity:0}
+      }
+      #site-menu,#site-menu::backdrop{
+        transition-property:translate,clip-path,opacity,display,overlay;
+        transition-duration:.32s;transition-timing-function:cubic-bezier(.16,1,.3,1);transition-behavior:allow-discrete;
+      }
+      #site-menu li+li{border-top:1px solid var(--line)}
+      #site-menu a{
+        display:flex;align-items:center;justify-content:space-between;
+        min-height:72px;padding-inline:var(--gut);
+        font-size:1.5rem;font-weight:700;letter-spacing:.04em;
+      }
+      #site-menu a:active{background:var(--hi);transition-duration:.08s}
+      #site-menu a:focus-visible{outline-offset:-6px}
+      #site-menu a[aria-current]::after{content:"";width:.7rem;height:.7rem;background:var(--fg)}
     }
-    .hero h1 .hi{
-      background:linear-gradient(transparent 65%,var(--hi) 65%);
-      padding:0 .05em;
+    @media(min-width:600px){
+      .menu-btn{display:none}
+      #site-menu{position:static;display:flex;gap:clamp(.25rem,1.5vw,1rem);margin-right:-.6rem;overflow:visible}
+      #site-menu a{
+        position:relative;display:flex;align-items:center;min-height:46px;padding-inline:.6rem;
+        font-size:.85rem;font-weight:500;letter-spacing:.12em;
+      }
+      #site-menu a:active{scale:.94;transition-duration:.08s}
+      #site-menu a::after{
+        content:"";position:absolute;inset:auto .6rem 8px;height:2px;
+        background:var(--hi);transform:scaleX(0);transform-origin:right;transition:transform .3s var(--ease);
+      }
+      #site-menu a:hover::after{transform:scaleX(1);transform-origin:left}
+      #site-menu a[aria-current]{font-weight:700}
     }
-    .hero p{
-      font-size:clamp(1rem,1.3vw,1.1rem);
-      margin-top:1.5rem;
-      color:var(--muted);
-      max-width:36em;
-    }
-    .hero-meta{
-      font-size:.78rem;
-      letter-spacing:.15em;
-      font-weight:500;
-      text-transform:uppercase;
-      display:flex;flex-direction:column;gap:1rem;
-      align-self:end;
-    }
-    .hero-meta span{display:block;color:var(--muted)}
-    .hero-meta strong{display:block;font-weight:700;color:var(--fg);margin-top:.3em;font-size:1rem;letter-spacing:.08em;text-transform:none}
 
     /* ─── セクション共通 ─── */
-    section{padding:clamp(3rem,6vw,5rem) clamp(1.2rem,4vw,3rem);max-width:1200px;margin:0 auto}
+    section{padding:var(--sec) var(--gut)}
     .shou{
-      display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+      display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem;
       padding-bottom:1.2rem;border-bottom:1px solid var(--fg);
       margin-bottom:2.5rem;
     }
@@ -115,91 +167,117 @@
       letter-spacing:.3em;
       font-weight:500;
       color:var(--muted);
+      white-space:nowrap;
+    }
+
+    /* ─── ヒーロー ─── */
+    .hero{
+      padding-top:clamp(5rem,min(12vw,14svh),10rem);
+      display:grid;gap:2rem;
+    }
+    .hero h1{
+      font-weight:700;
+      font-size:min(13.4vw,clamp(3rem,9vw,7rem),13svh);
+      line-height:1.08;
+      letter-spacing:-.02em;
+    }
+    .hi{
+      background:linear-gradient(transparent 55%,var(--hi) 55% 88%,transparent 88%);
+      padding-inline:.05em;margin-inline:-.05em;
+    }
+    .hero p{
+      font-size:clamp(1rem,1.3vw,1.1rem);
+      line-height:1.75;
+      margin-top:1.5rem;
+      color:var(--text);
+      max-width:36em;
+    }
+    .hero-meta{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;font-weight:500}
+    .hero-meta dt{font-size:.75rem;letter-spacing:.1em;color:var(--muted)}
+    .hero-meta dd{font-size:.875rem;letter-spacing:.04em;font-weight:700}
+    @media(min-width:600px){
+      .hero-meta{gap:1rem 3rem}
+      .hero-meta dt{letter-spacing:.15em}
+      .hero-meta dd{font-size:1rem;letter-spacing:.08em}
+    }
+    @media(min-width:960px){
+      .hero{grid-template-columns:1.3fr .7fr;gap:clamp(2rem,5vw,4rem);align-items:end}
+      .hero-meta{flex-direction:column}
     }
 
     /* ─── 商品 ─── */
-    .items{
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));
-      gap:clamp(1.5rem,2.5vw,2rem);
-    }
-    .item{
-      display:flex;flex-direction:column;
-      transition:transform .25s ease;
-    }
-    .item:hover{transform:translateY(-4px)}
+    .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem .75rem}
+    .item{scroll-margin-top:1rem}
     .item-img{
       aspect-ratio:4/5;
       background:#f4f4f4;
       border:1px solid var(--line);
       display:flex;align-items:center;justify-content:center;
       position:relative;
+      transition:border-color .25s;
     }
     .item-img svg{width:55%;height:auto}
-    .item:hover .item-img{border-color:var(--fg)}
     .item-cat{
       position:absolute;top:.6rem;left:.6rem;
-      font-size:.65rem;letter-spacing:.2em;
+      font-size:.75rem;line-height:1.5;letter-spacing:.14em;
       font-weight:500;
-      padding:.2em .6em;
+      padding:.1em .6em;
       background:var(--fg);color:var(--bg);
+      transition:background-color .25s,color .25s;
     }
-    .item-cap{padding:1rem 0 0;display:flex;justify-content:space-between;gap:1rem;align-items:start}
+    .item:is(:hover,:target) .item-img{border-color:var(--fg)}
+    .item:target .item-cat{background:var(--hi);color:var(--fg)}  /* カテゴリから来た品 */
+    .item-cap{padding-top:.75rem;display:flex;flex-direction:column;gap:.35rem}
     .item h3{
       font-size:.95rem;
       font-weight:500;
-      letter-spacing:.02em;
+      letter-spacing:0;
       line-height:1.4;
     }
     .item h3 small{
-      display:block;font-size:.7rem;letter-spacing:.15em;
-      color:var(--muted);font-weight:400;margin-top:.3em;text-transform:uppercase;
+      display:block;font-size:.75rem;letter-spacing:.12em;
+      color:var(--muted);font-weight:400;margin-top:.3em;
     }
     .price{
       font-weight:700;
-      font-size:.95rem;
+      font-size:1rem;
+      line-height:1.4;
       white-space:nowrap;
     }
-    .price small{font-size:.7em;color:var(--muted);font-weight:400;margin-right:.1em}
+    .price small{font-size:.75em;color:var(--muted);font-weight:400;margin-right:.1em}
+    @media(min-width:600px){.items{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,2.5vw,2rem)}}
+    @media(min-width:960px){.item-cap{padding-top:1rem;flex-direction:row;justify-content:space-between;gap:1rem}}
 
     /* ─── カテゴリ ─── */
     .cats{
       display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));
       gap:1px;
       background:var(--fg);
       border:1px solid var(--fg);
     }
+    @media(min-width:600px){.cats{grid-template-columns:repeat(2,1fr)}}
+    @media(min-width:960px){.cats{grid-template-columns:repeat(4,1fr)}}
     .cat{
       background:var(--bg);
-      padding:clamp(1.5rem,2.5vw,2.2rem);
-      transition:background .25s;
+      padding:clamp(1.5rem,2.2vw,1.75rem);
       display:flex;flex-direction:column;gap:.5rem;
     }
-    .cat:hover{background:var(--hi)}
-    .cat-no{font-size:.7rem;letter-spacing:.3em;font-weight:500;color:var(--muted)}
-    .cat:hover .cat-no{color:var(--fg)}
+    @media(hover:hover){.cat:hover{background:var(--hi)}}
+    .cat:is(:active,:focus-visible){background:var(--hi)}
+    .cat:focus-visible{outline-offset:-6px}
+    .cat-no{font-size:.75rem;letter-spacing:.3em;font-weight:500;color:var(--muted)}
     .cat h3{
       font-size:1.1rem;font-weight:700;letter-spacing:.04em;
     }
-    .cat p{font-size:.8rem;color:var(--muted);line-height:1.55}
-    .cat:hover p{color:var(--fg)}
+    .cat p{font-size:.95rem;color:var(--text);line-height:1.65}
 
     /* ─── 店主の一言 ─── */
-    .voice{
-      padding:clamp(4rem,7vw,6rem) clamp(1.2rem,4vw,3rem);
-      max-width:780px;margin:0 auto;
-      text-align:center;
-    }
+    .voice{text-align:center}
     .voice blockquote{
       font-size:clamp(1.4rem,3vw,2.2rem);
       font-weight:500;
       line-height:1.45;
       letter-spacing:-.005em;
-    }
-    .voice blockquote .hi{
-      background:linear-gradient(transparent 60%,var(--hi) 60%);
-      padding:0 .1em;
     }
     .voice cite{
       display:block;
@@ -211,50 +289,46 @@
     }
 
     /* ─── 店の情報 ─── */
-    .info{
-      border-top:1px solid var(--fg);border-bottom:1px solid var(--fg);
-      padding:clamp(3rem,5vw,4rem) clamp(1.2rem,4vw,3rem);
-      max-width:none;
-    }
-    .info-grid{
-      max-width:1200px;margin:0 auto;
-      display:grid;grid-template-columns:1fr;gap:2rem;
-    }
-    @media(min-width:780px){.info-grid{grid-template-columns:auto 1fr auto}}
-    .info h3{
+    .info{border-block:1px solid var(--fg)}
+    .info-grid{display:grid;gap:1.5rem}
+    @media(min-width:960px){.info-grid{grid-template-columns:auto 1fr auto;gap:4rem;align-items:baseline}}
+    .info h2{
       font-size:1.4rem;font-weight:700;letter-spacing:.08em;
     }
     .info dl{
-      display:grid;grid-template-columns:auto 1fr;gap:.6rem 2rem;
-      font-size:.88rem;
+      display:grid;grid-template-columns:auto 1fr;gap:.6rem 2rem;align-items:baseline;
+      font-size:.95rem;
     }
-    .info dt{color:var(--muted);font-weight:500;letter-spacing:.15em;font-size:.75rem;text-transform:uppercase}
+    .info dt{color:var(--muted);font-weight:500;letter-spacing:.15em;font-size:.78rem}
     .info dd{font-weight:500}
-    .info .sns{
-      display:flex;flex-wrap:wrap;gap:.5rem;
-      align-self:start;
-    }
-    .info .sns span{
-      font-size:.72rem;letter-spacing:.15em;
-      padding:.4em .9em;
-      border:1px solid var(--fg);
-    }
+    .sns{font-size:.95rem;letter-spacing:.04em;color:var(--text)}
+    .sns span+span::before{content:"/ ";color:var(--muted)}
 
     /* ─── フッター ─── */
     footer{
-      padding:2.5rem clamp(1.2rem,4vw,3rem) 1.5rem;
-      display:flex;flex-wrap:wrap;gap:1rem;
-      justify-content:space-between;align-items:center;
-      font-size:.72rem;letter-spacing:.2em;color:var(--muted);
+      padding:1.5rem var(--gut);
+      display:flex;flex-wrap:wrap;gap:.5rem 1rem;
+      justify-content:space-between;
+      font-size:.75rem;letter-spacing:.15em;color:var(--muted);
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after,*::backdrop{transition-duration:.01ms!important}
     }
   </style>
 </head>
 <body>
 
+<a class="skip" href="#main">本文へ</a>
+
 <header>
-  <a class="brand" href="../">BLANK STORE</a>
-  <nav>
-    <ul>
+  <a class="brand" href="#main">BLANK STORE</a>
+  <nav class="site-nav" aria-label="ページ内">
+    <button class="menu-btn" type="button" popovertarget="site-menu" aria-controls="site-menu">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 7h18"/><path d="M1 13h18"/></svg><span>メニュー</span>
+    </button>
+    <ul id="site-menu" popover="auto">
       <li><a href="#items">商品</a></li>
       <li><a href="#cats">カテゴリ</a></li>
       <li><a href="#info">店</a></li>
@@ -262,18 +336,18 @@
   </nav>
 </header>
 
-<main>
+<main id="main">
 
   <section class="hero">
     <div>
-      <h1>道具に、<br>余白を。<span class="hi">迷わず使える</span>文房具だけ。</h1>
-      <p>BLANK STORE は、学生のための最小限の文房具店です。装飾はゼロ。書きやすさと整い方だけで選びました。ノート、ペン、定規、消しゴム。それで足ります。</p>
+      <h1>道具に、<br>余白を。<br><span class="hi">迷わず使える</span><br>文房具だけ。</h1>
+      <p>BLANK STORE は、学生のための<wbr>最小限の<wbr>文房具店です。装飾はゼロ。書きやすさと<wbr>整い方だけで<wbr>選びました。ノート、ペン、定規、消しゴム。それで足ります。</p>
     </div>
-    <div class="hero-meta">
-      <span>STORE / <strong>OPEN</strong></span>
-      <span>SINCE / <strong>2024</strong></span>
-      <span>TYPE / <strong>STUDENT STATIONERY</strong></span>
-    </div>
+    <dl class="hero-meta">
+      <div><dt>STORE /</dt><dd>OPEN</dd></div>
+      <div><dt>SINCE /</dt><dd>2024</dd></div>
+      <div><dt>TYPE /</dt><dd>STUDENT STATIONERY</dd></div>
+    </dl>
   </section>
 
   <section id="items">
@@ -282,7 +356,7 @@
       <span class="no">— SELECTED ITEMS</span>
     </div>
     <div class="items">
-      <article class="item">
+      <article class="item" id="note">
         <div class="item-img">
           <span class="item-cat">NOTE</span>
           <svg viewBox="0 0 100 130" aria-hidden="true">
@@ -299,7 +373,7 @@
           <span class="price"><small>¥</small>320</span>
         </div>
       </article>
-      <article class="item">
+      <article class="item" id="pen">
         <div class="item-img">
           <span class="item-cat">PEN</span>
           <svg viewBox="0 0 100 130" aria-hidden="true">
@@ -337,13 +411,13 @@
           <span class="price"><small>¥</small>240</span>
         </div>
       </article>
-      <article class="item">
+      <article class="item" id="eraser">
         <div class="item-img">
           <span class="item-cat">ERASER</span>
           <svg viewBox="0 0 100 130" aria-hidden="true">
             <rect x="28" y="50" width="44" height="28" fill="#fff" stroke="#0a0a0a" stroke-width="1.5"/>
             <rect x="28" y="50" width="44" height="6" fill="#eaff00"/>
-            <text x="50" y="71" text-anchor="middle" font-family="DM Sans" font-size="7" font-weight="700" fill="#0a0a0a" letter-spacing="1.5">MONO</text>
+            <text x="50" y="71" text-anchor="middle" font-family="DM Sans" font-size="7" font-weight="700" fill="#0a0a0a" letter-spacing="1.5">BLANK</text>
           </svg>
         </div>
         <div class="item-cap">
@@ -361,11 +435,11 @@
           </svg>
         </div>
         <div class="item-cap">
-          <h3>蛍光マーカー 黄<small>HIGHLIGHTER</small></h3>
+          <h3>蛍光マーカー（黄）<small>HIGHLIGHTER</small></h3>
           <span class="price"><small>¥</small>150</span>
         </div>
       </article>
-      <article class="item">
+      <article class="item" id="clip">
         <div class="item-img">
           <span class="item-cat">CLIP</span>
           <svg viewBox="0 0 100 130" aria-hidden="true">
@@ -376,7 +450,7 @@
           </svg>
         </div>
         <div class="item-cap">
-          <h3>クリップ式バインダー<small>CLIP BINDER</small></h3>
+          <h3><span class="ph">クリップ式</span><span class="ph">バインダー</span><small>CLIP BINDER</small></h3>
           <span class="price"><small>¥</small>480</span>
         </div>
       </article>
@@ -389,22 +463,22 @@
       <span class="no">— BROWSE</span>
     </div>
     <div class="cats">
-      <a class="cat" href="#">
+      <a class="cat" href="#pen">
         <span class="cat-no">01</span>
         <h3>書く</h3>
-        <p>ボールペン、シャープペン、万年筆。書き心地で選んだ品。</p>
+        <p>ボールペン、シャープペン、万年筆。書き心地で<wbr>選んだ品。</p>
       </a>
-      <a class="cat" href="#">
+      <a class="cat" href="#note">
         <span class="cat-no">02</span>
         <h3>記す</h3>
-        <p>ノート、メモ、ルーズリーフ。用途別に揃えています。</p>
+        <p>ノート、メモ、ルーズリーフ。用途別に<wbr>揃えています。</p>
       </a>
-      <a class="cat" href="#">
+      <a class="cat" href="#clip">
         <span class="cat-no">03</span>
         <h3>整える</h3>
-        <p>クリップ、ファイル、定規。机の上を片付ける道具。</p>
+        <p>クリップ、ファイル、定規。机の上を<wbr>片付ける道具。</p>
       </a>
-      <a class="cat" href="#">
+      <a class="cat" href="#eraser">
         <span class="cat-no">04</span>
         <h3>消す・直す</h3>
         <p>消しゴム、修正テープ、シャープペン替芯。</p>
@@ -412,35 +486,51 @@
     </div>
   </section>
 
-  <section class="voice">
-    <blockquote>
-      最小限のもので、<span class="hi">最大限の集中</span>を。<br>
-      飾るのは、机ではなく中身。
-    </blockquote>
+  <section class="voice" aria-label="店主の一言">
+    <blockquote><span class="ph">最小限のもので、</span><span class="ph"><span class="hi">最大限の集中</span>を。</span><br><span class="ph">飾るのは、</span><span class="ph">机ではなく中身。</span></blockquote>
     <cite>— 店主</cite>
   </section>
 
-</main>
-
-<section class="info" id="info">
-  <div class="info-grid">
-    <h3>BLANK STORE</h3>
-    <dl>
-      <dt>営業</dt><dd>月〜土 11:00 – 20:00 / 日休</dd>
-      <dt>住所</dt><dd>東京都目黒区中目黒 2-3-4 / 1F</dd>
-      <dt>電話</dt><dd>03-xxxx-xxxx</dd>
-    </dl>
-    <div class="sns">
-      <span>Instagram</span>
-      <span>Online Shop</span>
+  <section class="info" id="info">
+    <div class="info-grid">
+      <h2>BLANK STORE</h2>
+      <dl>
+        <dt>営業</dt><dd>月〜土 11:00 – 20:00 / 日曜休み</dd>
+        <dt>住所</dt><dd>東京都目黒区中目黒 2-3-4 / 1F</dd>
+        <dt>電話</dt><dd>03-xxxx-xxxx</dd>
+      </dl>
+      <p class="sns"><span>Instagram</span> <span>Online Shop</span></p>
     </div>
-  </div>
-</section>
+  </section>
+
+</main>
 
 <footer>
   <span>© 2026 BLANK STORE</span>
   <span>架空店舗 / FOR DESIGN STUDY</span>
 </footer>
+
+<script>
+  const menu=document.getElementById('site-menu');
+  menu.addEventListener('click',e=>{if(e.target.closest('a')&&menu.matches(':popover-open'))menu.hidePopover()});
+  // 開いたまま横向きにして、広い画面の並びに変わったら閉じる
+  matchMedia('(min-width:600px)').addEventListener('change',()=>{if(menu.matches(':popover-open'))menu.hidePopover()});
+
+  // 帯の線は、画面の真ん中を越えた節の数だけ伸ばす。最後の節は背が低く真ん中まで上がらないので、ページの一番下に着いたら全部とみなす
+  const head=document.querySelector('header'),links=[...menu.querySelectorAll('a')],parts=links.map(a=>document.querySelector(a.hash));
+  let step;
+  const mark=()=>{
+    const bottom=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    const n=bottom?parts.length:parts.filter(p=>p.getBoundingClientRect().top<innerHeight/2).length;
+    if(n===step)return;
+    step=n;
+    head.style.setProperty('--step',n/parts.length);
+    links.forEach((a,i)=>i===n-1?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  };
+  addEventListener('scroll',mark,{passive:true});
+  addEventListener('resize',mark);
+  mark();
+</script>
 
 </body>
 </html>
