@@ -98,3 +98,11 @@ stationery study — 1 of 4. Navigator: [design showroom](https://design-showroo
 
 文房具デザイン研究シリーズ4作のうち1作。
 ナビゲーターページ: [デザインショールーム](https://design-showroom.riumu.net/)
+
+## ライセンス
+
+© 2026 torifo. All rights reserved.
+
+無断での利用・改変・再配布はできません。
+
+同梱の `SKILL.md` を手元のエージェントに読ませて、デザインの参考にすることはできます。
